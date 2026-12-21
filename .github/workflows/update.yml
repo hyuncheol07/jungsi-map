@@ -1,0 +1,29 @@
+name: 정시 입결 자동 갱신
+
+on:
+  schedule:
+    - cron: '0 18 * * 0'   # 매주 월요일 03:00 (한국시간)
+  workflow_dispatch: {}     # Actions 탭에서 수동 실행
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install beautifulsoup4
+      - name: 어디가 자료 확인·반영
+        run: python tools/update_data.py
+      - name: 바뀐 내용 저장
+        run: |
+          git config user.name "jungsi-map-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "자동 갱신: 대학어디가 정시 입결 확인 $(TZ=Asia/Seoul date +%F)"
+          git push

@@ -98,6 +98,7 @@
   <aside id="input">
     <h1>정시 지원 분석 지도</h1>
     <div class="muted">서울 · 경기(경기대·아주대·단국대·가천대 + 서울 소재 대학의 경기 캠퍼스) · 인천(인하대)</div>
+    <div class="muted" id="dataStamp" style="font-size:11.5px"></div>
 
     <h2>① 수능 성적 입력</h2>
     <div class="seg" id="genderSeg"><button data-g="F">여자</button><button data-g="M">남자</button></div>
@@ -18510,6 +18511,7 @@ const EXTRA_REFS=[
 }
 ];
 /*EXTRA_END*/
+const DATA_CHECKED='2026-12-21';
 Object.assign(SRC, EXTRA_SRC);
 { // 학과별 원자료(어디가·입학처)가 있는 대학은 앞서 넣은 요약 자료(B·C)를 빼고 원자료만 사용 — 중복 방지
   const has=new Set(EXTRA_DEPTS.map(d=>d.uni));
@@ -18850,6 +18852,8 @@ document.getElementById('importBtn').onclick=()=>{
 document.getElementById('idList').innerHTML='대학ID: '+UNIS.map(u=>`${u.short}=<code>${u.id}</code>`).join(', ');
 
 renderFields(); setGender(gender); updateGyMsg();
+{ const ys=[...new Set(EXTRA_DEPTS.map(d=>d.year||2026))].sort();
+  document.getElementById('dataStamp').innerHTML=`자료: 대학어디가 ${ys.join('·')}학년도 전형 결과 · 매주 자동 확인 (마지막 확인 ${DATA_CHECKED})`; }
 // 저장된 성적이 있으면 열자마자 분석해 색(안정·적정·소신)을 바로 보여 줌
 if(store.get(STORE)){ const r=calcMe(); if(!r.err) document.getElementById('go').onclick({auto:true}); }
 if(matchMedia('(max-width:760px)').matches) document.getElementById('listsBox').open=false; // 휴대폰: 긴 목록은 접어 두기
