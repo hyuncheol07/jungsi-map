@@ -18597,6 +18597,9 @@ function okDept(d){ return !d.nonstd; }
 function deptsOf(id){ return DEPTS.concat(userDepts()).filter(d=>d.uni===id).sort((a,b)=>b.cut-a.cut); }
 function uniCat(u){
   // 학과 자료가 있으면 '가장 좋은 판정의 학과'가 아닌 대학 중앙값 기준으로 대표 판정, 중앙값 없으면 학과 기준
+  // 지원 계열이 정해졌으면 그 계열 학과들의 70%컷 중앙값으로 판정
+  const gds=targetGy()?deptsOf(u.id).filter(d=>okDept(d)&&matchGy(d)&&!d.small):[];
+  if(gds.length){ const c=gds.map(d=>d.cut).sort((a,b)=>a-b), m=c.length; return judge(m%2?c[(m-1)/2]:(c[m/2-1]+c[m/2])/2); }
   if(u.median!=null) return judge(u.median);
   const ds=deptsOf(u.id); if(!ds.length) return 'none';
   const order=['safe','fit','reach','hard'];
@@ -18702,13 +18705,13 @@ function showDetail(id){
       h+=`<h2>이 대학 추천 학과 ${gy?`<span class="muted">(${gy}계열)</span>`:''}</h2>`+(mine.length&&!mine.some(okDept)?'<div class="note">이 대학은 공개 기준이 달라(아래 표 \'기준 다름\') 내 점수와 직접 비교해 추천할 수 없습니다. 표의 값은 참고만 하세요.</div>':recommend(mine.filter(okDept)));
     }
     const row=d=>`<tr${matchGy(d)?'':' style="opacity:.45"'}><td title="${(d.note||'').replace(/"/g,'&quot;')}">${d.dept}${d.note?' <span class="muted">ⓘ</span>':''}</td><td>${d.gy||'-'}</td><td>${d.gun||'-'}</td><td>${fmt(d.cut)}</td><td>${d.nonstd?'<span class="muted">기준 다름</span>':me?tag(judge(d.cut)):'-'}</td><td title="${SRC[d.src]||d.srcName||''}">${d.url?`<a href="${d.url}" target="_blank" rel="noopener">${srcLabel(d)}</a>`:srcLabel(d)}</td></tr>`;
-    h+=`<h2>학과별 70%컷 (검증 자료 ${ds.length}건)</h2><table><tr><th>모집단위</th><th>계열</th><th>군</th><th>70%컷</th><th>판정</th><th>출처</th></tr>`+
-      mine.map(row).join('')+others.map(row).join('')+'</table>'+
-      (others.length&&gy?`<div class="muted">흐리게 표시된 ${others.length}개는 ${gy}계열이 아닌 모집단위입니다.</div>`:'');
+    h+=`<h2>학과별 70%컷 ${gy?`<span class="muted">(${gy}계열)</span> `:''}(검증 자료 ${mine.length}건)</h2><table><tr><th>모집단위</th><th>계열</th><th>군</th><th>70%컷</th><th>판정</th><th>출처</th></tr>`+
+      mine.map(row).join('')+'</table>'+
+      (others.length&&gy?`<div class="muted">${gy}계열이 아닌 모집단위 ${others.length}개는 숨겼습니다. 모두 보려면 왼쪽 '지원 계열'을 '전체'로 바꾸세요.</div>`:'');
   }else{
     h+=`<div class="note">이 캠퍼스의 <b>학과별</b> 공식 70%컷은 아직 앱에 없습니다. 대학 중앙값으로만 판정했어요. 어디가에서 학과 값을 확인해 왼쪽 'CSV 불러오기'로 넣으면 학과 단위로 판정됩니다. (대학ID: <code>${u.id}</code>)</div>`;
   }
-  const refs=(typeof EXTRA_REFS!=='undefined'?EXTRA_REFS:[]).filter(r=>r.uni===id);
+  const refs=(typeof EXTRA_REFS!=='undefined'?EXTRA_REFS:[]).filter(r=>r.uni===id && matchGy(r));
   if(refs.length){
     const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     h+=`<details ${ds.some(okDept)?'':'open'}><summary>참고 자료: 다른 기준으로 공개된 학과 ${refs.length}개</summary>
