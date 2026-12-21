@@ -10,7 +10,7 @@
 <style>
   :root{
     --bg:#f6f7f9; --panel:#fff; --ink:#1d2330; --sub:#5b6474; --line:#e3e6ec;
-    --safe:#f2c200; --fit:#2b6cb0; --reach:#e3262c; --hard:#111111; --none:#111111;
+    --safe:#f2c200; --fit:#2b6cb0; --reach:#e3262c; --hard:#111111; --none:#c3c8d1;
     --seoul:#c0392b; --gg:#1f5fa8;
   }
   *{box-sizing:border-box}
@@ -18582,7 +18582,7 @@ const CAT = {
   fit:{label:'적정(신중)',color:'var(--fit)',hex:'#2b6cb0'},
   reach:{label:'소신',color:'var(--reach)',hex:'#e3262c'},
   hard:{label:'상향 위험',color:'var(--hard)',hex:'#111111'},
-  none:{label:'자료 없음',color:'var(--none)',hex:'#111111'},
+  none:{label:'자료 없음',color:'var(--none)',hex:'#c3c8d1'},
 };
 function judge(cut){
   if(cut==null||!me) return 'none';
@@ -18819,7 +18819,7 @@ function renderLists(){
 }
 
 /* ============================ 이벤트 ============================ */
-document.getElementById('go').onclick=()=>{
+document.getElementById('go').onclick=function(ev){
   const r=calcMe(); if(r.err){document.getElementById('scoreBox').innerHTML=`<b style="font-size:14px;color:#c62828">${r.err}</b>`;return;}
   me=r; saveFields();
   const isSci=s=>SCI.includes(s);
@@ -18832,7 +18832,7 @@ document.getElementById('go').onclick=()=>{
     `<div class="muted">국어 ${me.used.kor} · 수학 ${me.used.math} · 탐구 ${me.used.t1}/${me.used.t2} 기준</div>`+
     warn.map(w=>`<div class="muted" style="margin-top:4px">⚠ ${w}</div>`).join('');
   updateGyMsg(); drawMarkers(); renderLists();
-  if(matchMedia('(max-width:760px)').matches) document.getElementById('map').scrollIntoView({behavior:'smooth'});
+  if(!(ev&&ev.auto) && matchMedia('(max-width:760px)').matches) document.getElementById('map').scrollIntoView({behavior:'smooth'});
 };
 document.getElementById('gySel').onchange=()=>{updateGyMsg(); if(me) renderLists(); const h=document.querySelector('#detail h3'); const u=h&&UNIS.find(x=>h.textContent.startsWith(x.name)); if(u) showDetail(u.id);};
 document.getElementById('importBtn').onclick=()=>{
@@ -18847,6 +18847,8 @@ document.getElementById('importBtn').onclick=()=>{
 document.getElementById('idList').innerHTML='대학ID: '+UNIS.map(u=>`${u.short}=<code>${u.id}</code>`).join(', ');
 
 renderFields(); setGender(gender); updateGyMsg();
+// 저장된 성적이 있으면 열자마자 분석해 색(안정·적정·소신)을 바로 보여 줌
+if(store.get(STORE)){ const r=calcMe(); if(!r.err) document.getElementById('go').onclick({auto:true}); }
 if(matchMedia('(max-width:760px)').matches) document.getElementById('listsBox').open=false; // 휴대폰: 긴 목록은 접어 두기
 </script>
 </body>
