@@ -10,7 +10,7 @@
 <style>
   :root{
     --bg:#f6f7f9; --panel:#fff; --ink:#1d2330; --sub:#5b6474; --line:#e3e6ec;
-    --safe:#f2c200; --fit:#2b6cb0; --reach:#e3262c; --hard:#9aa1ad; --none:#c3c8d1;
+    --safe:#f2c200; --fit:#2b6cb0; --reach:#e3262c; --hard:#111111; --none:#111111;
     --seoul:#c0392b; --gg:#1f5fa8;
   }
   *{box-sizing:border-box}
@@ -18581,8 +18581,8 @@ const CAT = {
   safe:{label:'안정',color:'var(--safe)',hex:'#f2c200'},
   fit:{label:'적정(신중)',color:'var(--fit)',hex:'#2b6cb0'},
   reach:{label:'소신',color:'var(--reach)',hex:'#e3262c'},
-  hard:{label:'상향 위험',color:'var(--hard)',hex:'#9aa1ad'},
-  none:{label:'자료 없음',color:'var(--none)',hex:'#c3c8d1'},
+  hard:{label:'상향 위험',color:'var(--hard)',hex:'#111111'},
+  none:{label:'자료 없음',color:'var(--none)',hex:'#111111'},
 };
 function judge(cut){
   if(cut==null||!me) return 'none';
